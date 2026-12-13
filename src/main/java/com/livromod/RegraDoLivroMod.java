@@ -7,15 +7,18 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.core.particles.ParticleTypes;
 import java.util.Random;
 
 public class RegraDoLivroMod implements ModInitializer {
@@ -24,19 +27,19 @@ public class RegraDoLivroMod implements ModInitializer {
     private int timer = 0;
     private final int INTERVALO = 6000;
 
-    public static final RegistryKey<Item> LIVRO_KEY = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(MOD_ID, "livro_magico"));
+    public static final ResourceKey<Item> LIVRO_KEY = ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(MOD_ID, "livro_magico"));
     public static Item LIVRO_MAGICO;
 
     @Override
     public void onInitialize() {
-        // Registra o item durante a inicialização do mod (não em tempo estático)
+        // Registra o item durante a inicialização do mod
         LIVRO_MAGICO = Registry.register(
-            Registries.ITEM,
-            LIVRO_KEY,
-            new Item(new Item.Settings())
+            Registry.ITEM,
+            LIVRO_KEY.location(),
+            new Item(new Item.Properties())
         );
 
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(content -> content.add(LIVRO_MAGICO));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS).register(content -> content.accept(LIVRO_MAGICO));
 
         PayloadTypeRegistry.playS2C().register(OpenGuiPayload.ID, OpenGuiPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(RegrasPayload.ID, RegrasPayload.CODEC);
@@ -48,10 +51,11 @@ public class RegraDoLivroMod implements ModInitializer {
         ServerTickEvents.START_SERVER_TICK.register(server -> {
             if (timer++ >= INTERVALO) {
                 timer = 0;
-                var players = server.getPlayerManager().getPlayerList();
+                var players = server.getPlayerList().getPlayers();
                 if (!players.isEmpty()) {
-                    ServerPlayerEntity p = players.get(new Random().nextInt(players.size()));
-                    p.getServerWorld().spawnParticles(ParticleTypes.FIREWORK, p.getX(), p.getY()+2, p.getZ(), 20, 0.5, 1, 0.5, 0.1);
+                    ServerPlayer p = players.get(new Random().nextInt(players.size()));
+                    ServerLevel level = p.serverLevel();
+                    level.sendParticles(ParticleTypes.FIREWORK, p.getX(), p.getY()+2, p.getZ(), 20, 0.5, 1, 0.5, 0.1);
                     ServerPlayNetworking.send(p, new OpenGuiPayload());
                 }
             }
