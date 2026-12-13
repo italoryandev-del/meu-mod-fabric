@@ -1,0 +1,9 @@
+{
+  "item.regra_do_livro.regra_livro": "Rule Book",
+  "item.regra_do_livro.regra_livro.tooltip": "Right-click to open the rule book",
+  "gui.regra_do_livro.regra_livro.title": "Rule Book",
+  "gui.regra_do_livro.regra_livro.title_field": "Title",
+  "gui.regra_do_livro.regra_livro.content_field": "Content",
+  "gui.regra_do_livro.regra_livro.save": "Save",
+  "gui.regra_do_livro.regra_livro.close": "Close"
+}
