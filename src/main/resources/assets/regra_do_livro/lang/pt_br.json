@@ -1,0 +1,9 @@
+{
+  "item.regra_do_livro.regra_livro": "Livro de Regras",
+  "item.regra_do_livro.regra_livro.tooltip": "Clique com botão direito para abrir o livro de regras",
+  "gui.regra_do_livro.regra_livro.title": "Livro de Regras",
+  "gui.regra_do_livro.regra_livro.title_field": "Título",
+  "gui.regra_do_livro.regra_livro.content_field": "Conteúdo",
+  "gui.regra_do_livro.regra_livro.save": "Salvar",
+  "gui.regra_do_livro.regra_livro.close": "Fechar"
+}
