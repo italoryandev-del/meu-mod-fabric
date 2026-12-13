@@ -18,7 +18,7 @@ public class LivroMagicoItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide()) {
+        if (level.isClientSide) {
             abrirGui();
         }
         return InteractionResultHolder.success(player.getItemInHand(hand));
