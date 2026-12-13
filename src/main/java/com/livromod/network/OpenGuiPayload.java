@@ -1,13 +1,17 @@
 package com.livromod.network;
 
 import com.livromod.RegraDoLivroMod;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
-public record OpenGuiPayload() implements CustomPayload {
-    public static final Id<OpenGuiPayload> ID = new Id<>(Identifier.of(RegraDoLivroMod.MOD_ID, "open_gui"));
-    public static final PacketCodec<RegistryByteBuf, OpenGuiPayload> CODEC = PacketCodec.unit(new OpenGuiPayload());
-    @Override public Id<? extends CustomPayload> getId() { return ID; }
+public record OpenGuiPayload() implements CustomPacketPayload {
+    public static final Type<OpenGuiPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RegraDoLivroMod.MOD_ID, "open_gui"));
+    public static final StreamCodec<FriendlyByteBuf, OpenGuiPayload> STREAM_CODEC = StreamCodec.unit(new OpenGuiPayload());
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
 }
