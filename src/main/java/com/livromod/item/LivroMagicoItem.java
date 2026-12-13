@@ -1,31 +1,31 @@
 package com.livromod.item;
 
-import com.livromod.gui.RegraScreen;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import com.livromod.client.RegraScreen;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.Minecraft;
 
 public class LivroMagicoItem extends Item {
-    public LivroMagicoItem(Settings settings) {
+    public LivroMagicoItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (world.isClient) {
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (level.isClientSide()) {
             abrirGui();
         }
-        return TypedActionResult.success(user.getStackInHand(hand));
+        return InteractionResultHolder.success(player.getItemInHand(hand));
     }
 
     @Environment(EnvType.CLIENT)
     private void abrirGui() {
-        MinecraftClient.getInstance().setScreen(new RegraScreen());
+        Minecraft.getInstance().setScreen(new RegraScreen());
     }
 }
