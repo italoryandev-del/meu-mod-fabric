@@ -7,7 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 public record OpenGuiPayload() implements CustomPacketPayload {
-    public static final Type<OpenGuiPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(RegraDoLivroMod.MOD_ID, "open_gui"));
+    public static final Type<OpenGuiPayload> TYPE = new Type<>(ResourceLocation.parse(RegraDoLivroMod.MOD_ID + ":open_gui"));
     public static final StreamCodec<FriendlyByteBuf, OpenGuiPayload> STREAM_CODEC = StreamCodec.unit(new OpenGuiPayload());
 
     @Override
