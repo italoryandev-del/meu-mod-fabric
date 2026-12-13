@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "regradolivro",
+  "version": "1.0.2",
+  "name": "Regra Do Livro",
+  "entrypoints": {
+    "main": ["com.livromod.RegraDoLivroMod"],
+    "client": ["com.livromod.client.RegraDoLivroClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.21.11",
+    "fabric-api": "*"
+  }
+}
