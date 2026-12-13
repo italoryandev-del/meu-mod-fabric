@@ -1,19 +1,18 @@
 package com.livromod.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
-public record RegrasPayload(String regra) implements CustomPayload {
-    public static final CustomPayload.Id<RegrasPayload> ID = new CustomPayload.Id<>(Identifier.of("livromod", "regras"));
+public record RegrasPayload(String regra) implements CustomPacketPayload {
+    public static final Type<RegrasPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("regradolivro", "regras"));
     
-    public static final PacketCodec<RegistryByteBuf, RegrasPayload> CODEC = 
-        PacketCodec.tuple(PacketCodecs.STRING, RegrasPayload::regra, RegrasPayload::new);
+    public static final StreamCodec<FriendlyByteBuf, RegrasPayload> STREAM_CODEC = 
+        StreamCodec.member(String::new, RegrasPayload::regra, RegrasPayload::new);
 
     @Override
-    public Id<? extends CustomPayload> getId() {
-        return ID;
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
     }
 }
