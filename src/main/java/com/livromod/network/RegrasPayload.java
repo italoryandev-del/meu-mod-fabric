@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 
 public record RegrasPayload(String regra) implements CustomPacketPayload {
-    public static final Type<RegrasPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("regradolivro", "regras"));
+    public static final Type<RegrasPayload> TYPE = new Type<>(ResourceLocation.parse("regradolivro:regras"));
     
     public static final StreamCodec<FriendlyByteBuf, RegrasPayload> STREAM_CODEC = 
         StreamCodec.member(String::new, RegrasPayload::regra, RegrasPayload::new);
