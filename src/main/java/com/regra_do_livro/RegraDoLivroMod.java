@@ -1,8 +1,14 @@
 package com.regra_do_livro;
 
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.gui.screens.Screen;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -14,65 +20,52 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterGuiLayersEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
-@Mod(RegraDoLivroMod.MOD_ID)
-public class RegraDoLivroMod {
+public class RegraDoLivroMod implements ModInitializer, ClientModInitializer {
     public static final String MOD_ID = "regra_do_livro";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final Item REGRA_LIVRO = registerItem("regra_livro",
-            new RegraLivroItem(new Item.Properties().stacksTo(1).fireResistant()));
+    public static final Item REGRA_LIVRO = new RegraLivroItem(new Item.Properties().stacksTo(1).fireResistant());
 
-    public RegraDoLivroMod() {
-        var bus = FMLJavaModLoadingContext.get().getModEventBus();
-        bus.addListener(this::commonSetup);
-        bus.addListener(this::clientSetup);
-        bus.addListener(this::addCreative);
-        MinecraftForge.EVENT_BUS.register(this);
+    // Key binding para abrir o livro
+    private static KeyMapping openBookKey;
+
+    @Override
+    public void onInitialize() {
+        // Registrar item
+        net.minecraft.core.registries.BuiltInRegistries.register(Registries.ITEM, ResourceLocation.parse(MOD_ID + ":regra_livro"), REGRA_LIVRO);
+        
+        // Adicionar à aba criativa
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
+            entries.add(REGRA_LIVRO);
+        });
+
+        LOGGER.info("Regra do Livro - Initialized");
     }
 
-    private void commonSetup(FMLCommonSetupEvent event) {
-        LOGGER.info("Regra do Livro - Common Setup");
-    }
+    @Override
+    public void onInitializeClient() {
+        // Registrar key binding
+        openBookKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+            "key.regra_do_livro.open_book",
+            GLFW.GLFW_KEY_B,
+            "key.categories.regra_do_livro"
+        ));
 
-    private void clientSetup(FMLClientSetupEvent event) {
-        LOGGER.info("Regra do Livro - Client Setup");
-    }
-
-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(REGRA_LIVRO);
-        }
-    }
-
-    @SubscribeEvent
-    public void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (event.getItemStack().getItem() == REGRA_LIVRO && event.getEntity() instanceof Player player) {
-            if (!player.level().isClientSide()) {
-                event.setCancellationResult(InteractionResult.SUCCESS);
-                event.setCanceled(true);
-                Minecraft.getInstance().execute(() -> {
-                    Screen screen = new RegraLivroScreen(player);
-                    Minecraft.getInstance().setScreen(screen);
-                });
+        // Verificar key press no client tick
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (openBookKey != null && openBookKey.consumeClick()) {
+                Player player = client.player;
+                if (player != null && player.getMainHandItem().getItem() == REGRA_LIVRO) {
+                    client.setScreen(new RegraLivroScreen(player));
+                }
             }
-        }
-    }
+        });
 
-    private static Item registerItem(String name, Item item) {
-        ResourceLocation id = ResourceLocation.parse(MOD_ID + ":" + name);
-        return BuiltInRegistries.ITEM.register(id, item);
+        LOGGER.info("Regra do Livro - Client Initialized");
     }
 }
