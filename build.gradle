@@ -1,11 +1,10 @@
 plugins {
-	id 'fabric-loom' version '1.7.4'
+	id 'fabric-loom' version '1.7-SNAPSHOT'
 	id 'maven-publish'
 }
 
 version = "1.0.0"
 group = "com.example.fabrictutorial"
-
 archivesBaseName = "fabric-tutorial"
 
 repositories {
@@ -25,10 +24,8 @@ java {
 	targetCompatibility = JavaVersion.VERSION_21
 }
 
-tasks.named('remapJar') {
-	enabled = true
-}
-
-tasks.named('jar') {
-	enabled = false
+jar {
+	from("LICENSE") {
+		rename { "${it}_${project.archivesBaseName}" }
+	}
 }
