@@ -2,32 +2,31 @@ package com.livromod.gui;
 
 import com.livromod.network.RegrasPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 public class RegraScreen extends Screen {
-    private TextFieldWidget inputField;
+    private EditBox input;
 
-    public RegraScreen() {
-        super(Text.literal("Configurar Regra"));
-    }
+    public RegraScreen() { super(Component.literal("Definir Nova Regra")); }
 
     @Override
     protected void init() {
-        this.inputField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, this.height / 2 - 20, 200, 20, Text.literal("Digite a regra..."));
-        this.addDrawableChild(inputField);
-
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("Enviar"), button -> {
-            ClientPlayNetworking.send(new RegrasPayload(inputField.getText()));
-            this.close();
-        }).dimensions(this.width / 2 - 50, this.height / 2 + 10, 100, 20).build());
+        this.input = new EditBox(this.font, this.width/2-100, this.height/2-20, 200, 20, Component.literal("Digite a regra"));
+        this.addWidget(this.input);
+        this.addRenderableWidget(Button.builder(Component.literal("Confirmar"), b -> {
+            ClientPlayNetworking.send(new RegrasPayload(this.input.getValue()));
+            this.onClose();
+        }).bounds(this.width/2-50, this.height/2+10, 100, 20).build());
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width/2, this.height/2-40, 0xFFFFFF);
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 }
